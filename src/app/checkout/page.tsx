@@ -9,7 +9,7 @@ import { useToast } from '@/contexts/ToastContext'
 import { Cart, CartItem, SupplierDeliveryBreakdownItem, type GumtreeFulfillmentMethod } from '@/lib/types'
 import { ArrowLeft, CreditCard, Truck, Shield, Lock, MapPin, Package } from 'lucide-react'
 import { getCartItemImages, isCourierGuyCartItem, normalizeCartResponse } from '@/lib/cart-utils'
-import { getProductBundleImages } from '@/lib/image-utils'
+import { getProductCardImages } from '@/lib/image-utils'
 import { PudoLocationSelector, type PudoLocation } from '@/components/checkout/PudoLocationSelector'
 import { useCompany } from '@/contexts/CompanyContext'
 import PickupTimePicker from '@/components/checkout/PickupTimePicker'
@@ -128,7 +128,7 @@ export default function CheckoutPage() {
               if (!productId) return item
               const productResponse = await ecommerceApi.products.get(String(productId)) as { data?: unknown }
               const product = productResponse?.data ?? productResponse
-              const images = getProductBundleImages(product as Parameters<typeof getProductBundleImages>[0])
+              const images = getProductCardImages(product as Parameters<typeof getProductCardImages>[0])
               if (images.length > 0) {
                 return { ...item, bundle_images: images }
               }
