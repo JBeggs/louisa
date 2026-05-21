@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { cookies } from 'next/headers'
-import { DM_Sans, Inter, Playfair_Display } from 'next/font/google'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -19,8 +18,8 @@ import { Footer } from '@/components/layout/Footer'
 import { CookieConsentBanner } from '@/components/layout/CookieConsentBanner'
 import { getCompany } from '@/lib/company'
 import { resolveLocale } from '@/lib/locale'
+import { themeFontClasses } from '@/lib/theme-fonts'
 
-export const dynamic = 'force-dynamic'
 
 /** Louisa cream / slate browser chrome tint */
 export const viewport: Viewport = {
@@ -53,10 +52,6 @@ function resolveMetadataBase(): URL | undefined {
   }
   return undefined
 }
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', display: 'swap' })
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' })
 
 export async function generateMetadata(): Promise<Metadata> {
   const metadataBase = resolveMetadataBase()
@@ -116,13 +111,13 @@ export default async function RootLayout({
 }) {
   const [cookieStore, company] = await Promise.all([cookies(), getCompany()])
   const initialTheme = readThemeCookie(cookieStore.get('site_theme')?.value)
-  const fontClassNames = `${inter.variable} ${playfair.variable} ${dmSans.variable}`
+  const { htmlVariables, bodyClassName } = themeFontClasses(initialTheme)
 
   return (
     <html
       lang={resolveLocale(company)}
       data-theme={initialTheme}
-      className={fontClassNames}
+      className={htmlVariables}
       data-scroll-behavior="smooth"
     >
       <head>
@@ -131,7 +126,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
       </head>
-      <body className="antialiased bg-bg">
+      <body className={`${bodyClassName} antialiased bg-bg`}>
         <ThemeProvider initialTheme={initialTheme}>
           <CompanyProvider company={company}>
             <ToastProvider>
