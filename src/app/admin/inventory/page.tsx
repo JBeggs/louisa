@@ -3,7 +3,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { ecommerceApi } from '@/lib/api'
 import { Product } from '@/lib/types'
-import { Edit2, Trash2, Loader2, Search, ExternalLink, Image as ImageIcon, ArrowLeft, Plus, Settings, Filter, Download, CheckSquare, Square, AlertCircle, Star } from 'lucide-react'
+import { Edit2, Trash2, Loader2, Search, ExternalLink, Image as ImageIcon, ArrowLeft, Plus, Settings, Filter, Download, CheckSquare, Square, AlertCircle, Star, QrCode } from 'lucide-react'
+import ProductQrShareModal from '@/components/qr/ProductQrShareModal'
+import { productPublicUrl } from '@/lib/qr-codes'
 import { useToast } from '@/contexts/ToastContext'
 import ProductForm from '@/components/products/ProductForm'
 import CategoryManager from '@/components/products/CategoryManager'
@@ -38,6 +40,7 @@ export default function InventoryPage() {
     message: '',
     onConfirm: async () => {},
   })
+  const [qrProduct, setQrProduct] = useState<Product | null>(null)
   const { showSuccess, showError } = useToast()
   const router = useRouter()
 
@@ -274,6 +277,13 @@ export default function InventoryPage() {
                 <Plus className="w-4 h-4" />
                 Add Product
               </button>
+              <Link
+                href="/admin/qr-cards"
+                className="btn btn-secondary btn-sm flex items-center gap-2"
+              >
+                <QrCode className="w-4 h-4" />
+                QR &amp; Cards
+              </Link>
             </div>
           </div>
         </div>
@@ -496,6 +506,14 @@ export default function InventoryPage() {
                       <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5" />
                     </a>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setQrProduct(product)}
+                    className="p-2 text-text-muted hover:text-vintage-primary hover:bg-vintage-primary/5 rounded-lg transition-all"
+                    title="QR code"
+                  >
+                    <QrCode className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </button>
                   <Link 
                     href={`/admin/inventory/edit/${product.id}`}
                     className="p-2 text-text-muted hover:text-vintage-primary hover:bg-vintage-primary/5 rounded-lg transition-all"
@@ -618,6 +636,18 @@ export default function InventoryPage() {
           count={selectedIds.size}
           onClose={() => setIsBulkEditOpen(false)}
           onSubmit={handleBulkEditSubmit}
+        />
+      )}
+      {qrProduct && (
+        <ProductQrShareModal
+          open={Boolean(qrProduct)}
+          onClose={() => setQrProduct(null)}
+          productName={qrProduct.name}
+          productSlug={qrProduct.slug}
+          publicUrl={productPublicUrl(
+            (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/$/, '') || window.location.origin,
+            qrProduct.slug,
+          )}
         />
       )}
       <ConfirmDialog

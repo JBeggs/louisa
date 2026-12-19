@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Boxes,
   Settings,
+  QrCode,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCartSafe } from '@/contexts/CartContext'
@@ -98,6 +99,14 @@ export default function ClientHeader() {
                 title="Branding & Heroes"
               >
                 <ImageIcon className="w-5 h-5 shrink-0" />
+              </Link>
+              <Link
+                href="/admin/qr-cards"
+                className={ICON_HIT}
+                aria-label="QR codes and business cards"
+                title="QR & Business Cards"
+              >
+                <QrCode className="w-5 h-5 shrink-0" />
               </Link>
               <Link
                 href="/admin/setup"

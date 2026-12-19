@@ -17,6 +17,7 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { CookieConsentBanner } from '@/components/layout/CookieConsentBanner'
 import { getCompany } from '@/lib/company'
+import { ROOT_SEO_DESCRIPTION, ROOT_SEO_TITLE, rootLayoutMetadata } from '@/lib/route-seo'
 import { resolveLocale } from '@/lib/locale'
 import { themeFontClasses } from '@/lib/theme-fonts'
 
@@ -55,13 +56,12 @@ function resolveMetadataBase(): URL | undefined {
 
 export async function generateMetadata(): Promise<Metadata> {
   const metadataBase = resolveMetadataBase()
+  const base = rootLayoutMetadata()
   try {
     const company = await getCompany()
-    const title = company.tagline ? `${company.name} | ${company.tagline}` : company.name
     return {
       ...(metadataBase ? { metadataBase } : {}),
-      title,
-      description: company.description,
+      ...base,
       icons: {
         icon: [
           { url: '/icon.png', sizes: '512x512', type: 'image/png' },
@@ -70,24 +70,20 @@ export async function generateMetadata(): Promise<Metadata> {
         apple: '/apple-touch-icon.png',
       },
       openGraph: {
-        title,
-        description: company.description,
-        type: 'website',
+        ...base.openGraph,
         images: company.ogImageUrl ? [{ url: company.ogImageUrl }] : ['/api/og-default'],
       },
       twitter: {
         card: 'summary_large_image',
-        title,
-        description: company.description,
+        title: ROOT_SEO_TITLE,
+        description: ROOT_SEO_DESCRIPTION,
         images: [company.ogImageUrl ?? '/api/og-default'],
       },
     }
   } catch {
     return {
       ...(metadataBase ? { metadataBase } : {}),
-      title: 'Louisa',
-      description:
-        'Practical essentials for hygiene, household cleaning, child nutrition and school-related outlays.',
+      ...base,
       icons: {
         icon: [
           { url: '/icon.png', sizes: '512x512', type: 'image/png' },

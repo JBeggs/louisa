@@ -9,6 +9,7 @@ import { ArrowLeft, Shield, Info, Phone, FileText, Package, TimerReset, Truck } 
 import AddToCartButton from './AddToCartButton'
 import ProductGallery from './ProductGallery'
 import WhatsAppShareButton from './WhatsAppShareButton'
+import ProductQrShareButton from './ProductQrShareButton'
 import {
   getMinQuantity,
   getResolvedSpiceLevel,
@@ -129,6 +130,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const isGumtree = isGumtreeProduct(product)
   const minQty = getMinQuantity(product)
   const spiceLevel = getResolvedSpiceLevel(product)
+  const siteOrigin = publicSiteOrigin()
+  const productPublicUrl = siteOrigin ? `${siteOrigin}/products/${product.slug}` : ''
 
   return (
     <div className="min-h-screen bg-bg pb-20">
@@ -254,6 +257,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
                 <AddToCartButton product={product} />
                 <WhatsAppShareButton product={product} />
+                <ProductQrShareButton
+                  productName={product.name}
+                  productSlug={product.slug}
+                  publicUrl={productPublicUrl}
+                />
 
                 <div className="grid gap-3 text-sm text-text-muted">
                   {product.delivery_time && (
@@ -264,9 +272,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   )}
                   {minQty > 1 && (
                     <p>Minimum order quantity: {minQty}</p>
-                  )}
-                  {product.supplier_slug && (
-                    <p>Supplier: {product.supplier_slug}</p>
                   )}
                 </div>
                 

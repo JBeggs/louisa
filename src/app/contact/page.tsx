@@ -1,62 +1,29 @@
-import { serverNewsApi } from '@/lib/api-server'
-import { resolvePublicContactEmail } from '@/lib/platform-contact-email'
+import { getCompany } from '@/lib/company'
 import ContactForm from './ContactForm'
 import PageHero from '@/components/hero/PageHero'
+import { metadataFromRouteSeo, ROUTE_SEO } from '@/lib/route-seo'
 
-async function getContactData() {
-  try {
-    const settingsData: any = await serverNewsApi.siteSettings.list()
-    const settingsArray = Array.isArray(settingsData) ? settingsData : (settingsData?.results || [])
-    const settingsMap: Record<string, any> = {}
-    settingsArray.forEach((setting: any) => {
-      try {
-        settingsMap[setting.key] = setting.type === 'json'
-          ? JSON.parse(setting.value)
-          : setting.value
-      } catch {
-        settingsMap[setting.key] = setting.value
-      }
-    })
-    const businessHours = (typeof settingsMap.business_hours === 'object' && settingsMap.business_hours)
-      ? settingsMap.business_hours
-      : {}
-    const hoursFormatted: Record<string, string> = {}
-    for (const [day, val] of Object.entries(businessHours)) {
-      if (typeof val === 'string') hoursFormatted[day] = val
-      else if (val && typeof val === 'object' && !Array.isArray(val)) {
-        const o = val as { open?: string; close?: string; closed?: boolean }
-        if (o.closed) hoursFormatted[day] = 'Closed'
-        else if (o.open && o.close) hoursFormatted[day] = `${o.open} - ${o.close}`
-        else hoursFormatted[day] = ''
-      }
-    }
-    return {
-      contact: {
-        email: resolvePublicContactEmail(settingsMap.contact_email || '', settingsMap),
-        phone: settingsMap.contact_phone || '',
-        address: settingsMap.contact_address || '',
-      },
-      businessHours: hoursFormatted,
-    }
-  } catch (error) {
-    console.error('Error fetching contact data:', error)
-    return {
-      contact: { email: '', phone: '', address: '' },
-      businessHours: {},
-    }
-  }
+export async function generateMetadata() {
+  return metadataFromRouteSeo(ROUTE_SEO['/contact']!)
 }
 
 export default async function ContactPage() {
-  const { contact, businessHours } = await getContactData()
+  const company = await getCompany()
+  const contact = company.contact
+  const businessHours: Record<string, string> = {}
 
   return (
     <div className="min-h-screen bg-vintage-background">
       <PageHero pageSlug="contact" fallback={null} />
       <section className="py-12 bg-vintage-primary text-white">
         <div className="container-wide">
-          <h1 className="text-3xl md:text-4xl font-bold font-playfair mb-2">Contact Us</h1>
-          <p className="text-lg text-green-100">We&apos;d love to hear from you</p>
+          <h1 className="text-3xl md:text-4xl font-bold font-playfair mb-2">Contact Louisa</h1>
+          <p className="text-lg text-green-100 max-w-2xl">
+            Questions about an order, your delivery day or a combo box? Send us a message and we&apos;ll help.
+          </p>
+          <p className="text-sm text-green-100/90 mt-4 max-w-2xl">
+            We deliver Monday to Friday in the Brits and Hartbeespoort area. Please order at least 2 days ahead.
+          </p>
         </div>
       </section>
       <section className="py-12">

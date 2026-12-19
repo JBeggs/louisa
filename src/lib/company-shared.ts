@@ -40,15 +40,24 @@ export interface Company {
  */
 export const FALLBACK_COMPANY: Company = {
   name: 'Louisa',
-  tagline: 'Home care, nutrition and school essentials',
+  tagline: 'Frozen Chicken & Vacuum-Packed Steaks',
   description:
-    'Practical essentials for hygiene, household cleaning, child nutrition and school-related outlays.',
+    'Frozen chicken portions, vacuum-packed steaks and freezer combo boxes, delivered cold-chain on weekdays in Brits and Hartbeespoort. Delivery included in the price.',
   logoUrl: null,
   heroImageUrl: null,
   ogImageUrl: null,
   brandColor: null,
-  contact: { email: '', phone: '', address: '' },
-  social: { facebook: '', twitter: '', instagram: '', whatsapp: '' },
+  contact: {
+    email: 'django.python.pro@gmail.com',
+    phone: '0725235515',
+    address: '6 Paddle Power Rd, Broederstroom, Brits, North West',
+  },
+  social: {
+    facebook: '',
+    twitter: '',
+    instagram: '',
+    whatsapp: '0725235515',
+  },
   currency: 'ZAR',
   localeTag: 'en-ZA',
 }

@@ -8,10 +8,11 @@ import ThemeToggle from '@/components/theme/ThemeToggle'
 
 interface FooterClientProps {
   company: Company
-  menuItems: Array<{ title: string; href: string }>
+  shopLinks: Array<{ title: string; href: string }>
+  brandDescription: string
 }
 
-export default function FooterClient({ company, menuItems }: FooterClientProps) {
+export default function FooterClient({ company, shopLinks, brandDescription }: FooterClientProps) {
   const monogram = companyMonogram(company.name)
   const { contact, social } = company
 
@@ -32,7 +33,7 @@ export default function FooterClient({ company, menuItems }: FooterClientProps) 
               />
               <span className="font-bold font-heading text-lg">{company.name}</span>
             </div>
-            <p className="opacity-90 mb-4">{company.description}</p>
+            <p className="opacity-90 mb-4">{brandDescription}</p>
             <div className="flex space-x-4">
               {social.facebook && (
                 <a
@@ -70,12 +71,7 @@ export default function FooterClient({ company, menuItems }: FooterClientProps) 
           <div>
             <h3 className="font-semibold font-heading text-lg mb-4">Shop</h3>
             <ul className="space-y-2">
-              <li>
-                <Link href="/products" className="opacity-90 hover:opacity-100 hover:text-accent transition">
-                  All Products
-                </Link>
-              </li>
-              {menuItems.map((item) => (
+              {shopLinks.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -93,7 +89,7 @@ export default function FooterClient({ company, menuItems }: FooterClientProps) 
             <ul className="space-y-2">
               <li>
                 <Link href="/shipping" className="opacity-90 hover:opacity-100 hover:text-accent transition">
-                  Shipping Info
+                  Delivery Info
                 </Link>
               </li>
               <li>
@@ -163,9 +159,7 @@ export default function FooterClient({ company, menuItems }: FooterClientProps) 
         {/* Bottom bar */}
         <div className="py-6 border-t border-white/10">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="opacity-80 text-sm">
-              © {new Date().getFullYear()} {company.name}. All rights reserved.
-            </p>
+            <p className="opacity-80 text-sm">© 2026 Louisa. All rights reserved.</p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <Link href="/privacy" className="opacity-80 hover:opacity-100 hover:text-accent text-sm transition">
                 Privacy Policy

@@ -176,6 +176,9 @@ function MobileNavInner({ menuItems }: MobileNavProps) {
                   <Link href="/admin/branding" className="nav-link block py-2" onClick={() => setIsOpen(false)}>
                     Branding
                   </Link>
+                  <Link href="/admin/qr-cards" className="nav-link block py-2" onClick={() => setIsOpen(false)}>
+                    QR &amp; Business Cards
+                  </Link>
                   <Link href="/admin/setup" className="nav-link block py-2" onClick={() => setIsOpen(false)}>
                     Business details
                   </Link>

@@ -15,6 +15,14 @@ import { unwrapEcommerceList, unwrapEcommerceProductList } from '@/lib/ecommerce
 import { categoryViewAllHref, homeCategoryProductListParams } from '@/lib/home-category-shelves'
 import PageHero from '@/components/hero/PageHero'
 import { getSiteSetting, coerceSiteString } from '@/lib/site-settings'
+import {
+  LOUISA_HOME_HERO_DESCRIPTION,
+  LOUISA_HOME_PRIMARY_CTA,
+  LOUISA_HOME_SECONDARY_CTA,
+  LOUISA_HOME_SECONDARY_HREF,
+  LOUISA_HOME_TRUST_STRIP,
+  categoryShelfDescription,
+} from '@/lib/storefront-copy'
 
 export const dynamic = 'force-dynamic'
 
@@ -111,11 +119,13 @@ const HOME_HERO_SECTION_LAYOUT =
 
 function DefaultHomeHero({
   company,
+  heroDescription,
   primaryCtaLabel,
   secondaryCtaLabel,
   secondaryHref,
 }: {
   company: Company
+  heroDescription: string
   primaryCtaLabel: string
   secondaryCtaLabel: string | null
   secondaryHref: string | null
@@ -146,9 +156,7 @@ function DefaultHomeHero({
               {company.tagline}
             </p>
           )}
-          <p className="text-lg md:text-xl text-on-dark-muted mb-8 max-w-xl">
-            {company.description}
-          </p>
+          <p className="text-lg md:text-xl text-on-dark-muted mb-8 max-w-xl">{heroDescription}</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/products" className="btn btn-accent text-base px-6 py-3">
               <ShoppingBag className="w-5 h-5 mr-2" />
@@ -199,11 +207,10 @@ export default async function HomePage() {
     getHomeArticles(),
   ])
 
-  const primaryCtaLabel =
-    coerceSiteString(primaryLabelRaw).trim() ||
-    (company.name.trim() ? `Shop ${company.name}` : 'Shop essentials')
-  const secondaryCtaLabel = coerceSiteString(secondaryLabelRaw).trim() || null
-  const secondaryHref = coerceSiteString(secondaryHrefRaw).trim() || null
+  const primaryCtaLabel = coerceSiteString(primaryLabelRaw).trim() || LOUISA_HOME_PRIMARY_CTA
+  const secondaryCtaLabel = coerceSiteString(secondaryLabelRaw).trim() || LOUISA_HOME_SECONDARY_CTA
+  const secondaryHref = coerceSiteString(secondaryHrefRaw).trim() || LOUISA_HOME_SECONDARY_HREF
+  const heroDescription = LOUISA_HOME_HERO_DESCRIPTION
 
   return (
     <div className="min-h-screen">
@@ -212,6 +219,7 @@ export default async function HomePage() {
         fallback={
           <DefaultHomeHero
             company={company}
+            heroDescription={heroDescription}
             primaryCtaLabel={primaryCtaLabel}
             secondaryCtaLabel={secondaryCtaLabel}
             secondaryHref={secondaryHref}
@@ -219,14 +227,18 @@ export default async function HomePage() {
         }
       />
 
+      <section className="bg-surface border-b border-border-default" aria-label="Delivery highlights">
+        <div className="container-wide py-4 text-center text-sm text-text-muted">{LOUISA_HOME_TRUST_STRIP}</div>
+      </section>
+
       {featuredProducts.length > 0 ? (
         <section className="py-16 bg-bg">
           <div className="container-wide">
             <div className="section-header">
               <div>
-                <h2 className="section-title">Featured essentials</h2>
+                <h2 className="section-title">Freezer favourites</h2>
                 <p className="text-text-muted mt-1">
-                  Hygiene, nutrition and school picks from your catalog
+                  Popular frozen chicken, steaks and combo boxes.
                 </p>
               </div>
               <Link href="/products" className="btn btn-secondary">
@@ -251,7 +263,9 @@ export default async function HomePage() {
             <div className="section-header">
               <div>
                 <h2 className="section-title">{shelf.name}</h2>
-                <p className="text-text-muted mt-1">Essentials in this category</p>
+                <p className="text-text-muted mt-1">
+                  {categoryShelfDescription(shelf.slug, shelf.name)}
+                </p>
               </div>
               <Link href={categoryViewAllHref(shelf.slug)} className="btn btn-secondary">
                 <Package className="w-4 h-4 mr-2" />
@@ -271,13 +285,13 @@ export default async function HomePage() {
         <section className="py-16 bg-bg">
           <div className="container-wide text-center text-text-muted">
             <ShoppingBag className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p className="font-medium text-text">No essential shelves yet</p>
+            <p className="font-medium text-text">No category shelves yet</p>
             <p className="text-sm mt-2 max-w-md mx-auto">
-              Add hygiene, cleaning, nutrition and school categories in the admin. Each active category
-              with at least one product appears here alphabetically.
+              Active categories with products appear here. Browse the full catalog while shelves are being
+              set up.
             </p>
             <Link href="/products" className="btn btn-primary mt-6 inline-flex">
-              Browse all products
+              Shop frozen chicken &amp; steaks
             </Link>
           </div>
         </section>

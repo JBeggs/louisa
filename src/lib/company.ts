@@ -44,22 +44,23 @@ async function fetchCompanyUncached(): Promise<Company> {
 
     const company: Company = {
       name: coerceString(map.site_name) || FALLBACK_COMPANY.name,
-      tagline: coerceString(map.site_tagline),
+      tagline: coerceString(map.site_tagline) || FALLBACK_COMPANY.tagline,
       description: coerceString(map.site_description) || FALLBACK_COMPANY.description,
       logoUrl: normaliseImageUrl(map.site_logo),
       heroImageUrl: normaliseImageUrl(map.hero_image ?? map.site_hero),
       ogImageUrl: normaliseImageUrl(map.og_image ?? map.site_og_image),
       brandColor: coerceString(map.brand_color) || null,
       contact: {
-        email: resolvePublicContactEmail(coerceString(map.contact_email), map),
-        phone: coerceString(map.contact_phone),
-        address: coerceString(map.contact_address),
+        email: resolvePublicContactEmail(coerceString(map.contact_email), map) || FALLBACK_COMPANY.contact.email,
+        phone: coerceString(map.contact_phone) || FALLBACK_COMPANY.contact.phone,
+        address: coerceString(map.contact_address) || FALLBACK_COMPANY.contact.address,
       },
       social: {
         facebook: coerceString(map.social_facebook),
         twitter: coerceString(map.social_twitter),
         instagram: coerceString(map.social_instagram),
-        whatsapp: coerceString(map.social_whatsapp ?? map.contact_whatsapp),
+        whatsapp:
+          coerceString(map.social_whatsapp ?? map.contact_whatsapp) || FALLBACK_COMPANY.social.whatsapp,
       },
       currency: coerceString(map.currency) || FALLBACK_COMPANY.currency,
       localeTag: coerceString(map.site_locale) || FALLBACK_COMPANY.localeTag,

@@ -1,6 +1,10 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { serverEcommerceApi } from '@/lib/api-server'
 export const dynamic = 'force-dynamic'
+import { LOUISA_PRODUCTS_ALL_SUBTITLE } from '@/lib/storefront-copy'
+import { getCategoriesWithActiveProducts } from '@/lib/storefront-categories'
+import { metadataFromRouteSeo, resolveProductsPageSeo } from '@/lib/route-seo'
 import { Product } from '@/lib/types'
 import {
   Clock,
@@ -19,11 +23,7 @@ import ProductsSortSelect from '@/components/products/ProductsSortSelect'
 import AdminActions from '@/components/products/AdminActions'
 import ProductCard from '@/components/products/ProductCard'
 import PaginationNav from '@/components/ui/PaginationNav'
-import {
-  unwrapEcommerceList,
-  unwrapEcommerceProductList,
-  sanitizeListPage,
-} from '@/lib/ecommerce-list'
+import { unwrapEcommerceProductList, sanitizeListPage } from '@/lib/ecommerce-list'
 import {
   getStorefrontShelves,
   hrefForShelf,
@@ -48,36 +48,13 @@ function ShelfChipIcon({ name }: { name?: string }) {
   return <I className="w-4 h-4" />
 }
 
-type StorefrontCategory = { id: string; name: string; slug: string }
-
-/** URL slug when API omits slug (Category.slug may be null/blank in DB). */
-function storefrontCategorySlugFromName(name: string): string {
-  const s = name
-    .trim()
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '')
-  return s || 'category'
+interface ProductsPagePropsForMeta {
+  searchParams: Promise<{ category?: string }>
 }
 
-async function getStorefrontCategories(): Promise<StorefrontCategory[]> {
-  try {
-    const res = await serverEcommerceApi.categories.list()
-    const rows = unwrapEcommerceList<{ id: string; name: string; slug?: string | null }>(res)
-    return rows
-      .filter((c) => Boolean(c.name?.trim()))
-      .map((c) => {
-        const raw = c.slug != null ? String(c.slug).trim() : ''
-        const slug = raw || storefrontCategorySlugFromName(c.name)
-        return { id: String(c.id), name: c.name, slug }
-      })
-      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-  } catch (error) {
-    console.error('Error fetching storefront categories:', error)
-    return []
-  }
+export async function generateMetadata({ searchParams }: ProductsPagePropsForMeta): Promise<Metadata> {
+  const params = await searchParams
+  return metadataFromRouteSeo(resolveProductsPageSeo(params.category))
 }
 
 function truthyParam(v?: string | string[]): boolean {
@@ -182,7 +159,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const params = await searchParams
   const [{ products, pagination }, categories, shelves] = await Promise.all([
     getProducts(params),
-    getStorefrontCategories(),
+    getCategoriesWithActiveProducts(),
     getStorefrontShelves(),
   ])
 
@@ -250,8 +227,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             : isFeatured
               ? 'Hand-picked favorites and standout items'
               : hasCategory
-                ? `Products in the ${crmCategoryName || crmCategoryTitleFallback} category.`
-                : 'Browse our complete collection of products'
+                ? resolveProductsPageSeo(params.category).description
+                : LOUISA_PRODUCTS_ALL_SUBTITLE
 
   const makeHref = (overrides: Record<string, string | null>) => {
     const query = new URLSearchParams()
@@ -396,7 +373,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <div className="flex flex-col gap-2 pt-4 mt-2 border-t border-gray-200">
                   <div className="flex items-center gap-2 text-sm text-text-muted">
                     <Tag className="w-5 h-5 flex-shrink-0" aria-hidden />
-                    <span>Shop by category</span>
+                    <span>Shop by range</span>
                   </div>
                   <div className="flex flex-wrap gap-2" data-cy="category-chips">
                     {categories.map((cat) => {
