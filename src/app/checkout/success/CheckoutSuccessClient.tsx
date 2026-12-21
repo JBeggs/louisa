@@ -55,20 +55,21 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
-export function isPaymentConfirmed(order: Order): boolean {
-  const paymentStatus = String(order.payment_status || '').toLowerCase()
-  const orderStatus = String(order.status || '').toLowerCase()
-  return paymentStatus === 'completed' || paymentStatus === 'paid' || orderStatus === 'paid'
-}
+const FAILED_OR_CANCELLED_STATUSES = new Set(['failed', 'refunded', 'cancelled'])
 
 export function isPaymentFailedOrCancelled(order: Order): boolean {
   const paymentStatus = String(order.payment_status || '').toLowerCase()
   const orderStatus = String(order.status || '').toLowerCase()
   return (
-    paymentStatus === 'failed' ||
-    paymentStatus === 'refunded' ||
-    orderStatus === 'cancelled'
+    FAILED_OR_CANCELLED_STATUSES.has(paymentStatus) || FAILED_OR_CANCELLED_STATUSES.has(orderStatus)
   )
+}
+
+export function isPaymentConfirmed(order: Order): boolean {
+  if (isPaymentFailedOrCancelled(order)) return false
+  const paymentStatus = String(order.payment_status || '').toLowerCase()
+  const orderStatus = String(order.status || '').toLowerCase()
+  return paymentStatus === 'completed' || paymentStatus === 'paid' || orderStatus === 'paid'
 }
 
 function friendlySyncErrorMessage(error: unknown): string {
@@ -103,8 +104,8 @@ function resolveSuccessView(
   if (syncError) return 'sync_error'
   if (!orderIdFromQuery) return 'missing_order_id'
   if (!order) return 'sync_error'
-  if (isPaymentConfirmed(order)) return 'paid'
   if (isPaymentFailedOrCancelled(order)) return 'payment_failed'
+  if (isPaymentConfirmed(order)) return 'paid'
   return 'pending_payment'
 }
 

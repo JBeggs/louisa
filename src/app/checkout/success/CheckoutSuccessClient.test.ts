@@ -36,6 +36,18 @@ describe('isPaymentConfirmed', () => {
   it('returns false for pending payment', () => {
     expect(isPaymentConfirmed(order({ payment_status: 'pending' }))).toBe(false)
   })
+
+  it('returns false when cancelled order still has completed payment_status', () => {
+    const o = order({ status: 'cancelled', payment_status: 'completed' })
+    expect(isPaymentConfirmed(o)).toBe(false)
+    expect(isPaymentFailedOrCancelled(o)).toBe(true)
+  })
+
+  it('returns false when paid order has refunded payment_status', () => {
+    const o = order({ status: 'paid', payment_status: 'refunded' })
+    expect(isPaymentConfirmed(o)).toBe(false)
+    expect(isPaymentFailedOrCancelled(o)).toBe(true)
+  })
 })
 
 describe('isPaymentFailedOrCancelled', () => {
