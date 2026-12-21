@@ -199,6 +199,21 @@ describe('apiClient', () => {
     vi.restoreAllMocks();
   });
 
+  describe('orders.getByNumber', () => {
+    it('GETs /v1/orders/number/{orderNumber}/ with optional sync_payment', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(createMockResponse({ success: true, data: { order_number: 'LOU-1' } }))
+      vi.stubGlobal('fetch', fetchMock)
+      await authApi.login('u', 'p')
+
+      await ecommerceApi.orders.getByNumber('LOU-42', { syncPayment: true })
+
+      const call = fetchMock.mock.calls.find((c: [string]) => c[0].includes('/orders/number/'))
+      expect(call).toBeDefined()
+      expect(call[0]).toContain('/v1/orders/number/LOU-42/')
+      expect(call[0]).toContain('sync_payment=1')
+    })
+  })
+
   describe('payments.createCheckout (Yoco)', () => {
     it('POSTs to /v1/yoco/orders/{orderId}/yoco-checkout/ with successUrl and cancelUrl', async () => {
       const orderId = 'order-uuid-123'

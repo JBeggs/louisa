@@ -63,6 +63,7 @@ export default function CheckoutPage() {
   const [pickupLeadMinutes, setPickupLeadMinutes] = useState<number | null>(null)
   const [pickupWindowMinutes, setPickupWindowMinutes] = useState<number | null>(null)
   const [pickupTimeLabel, setPickupTimeLabel] = useState<string | undefined>(undefined)
+  const [highValueThreshold, setHighValueThreshold] = useState<number | null>(null)
   const [dynamicRates, setDynamicRates] = useState<Record<DeliveryMethod, number>>({
     standard: 90,
     express: 130,
@@ -220,6 +221,7 @@ export default function CheckoutPage() {
         setPickupWindowMinutes(coerceSiteNumber(map.pickup_window_minutes))
         const ptl = coerceSiteString(map.pickup_time_label).trim()
         setPickupTimeLabel(ptl || undefined)
+        setHighValueThreshold(coerceSiteNumber(map.high_value_order_threshold))
       } catch {
         if (!cancelled) setPickupOffered(false)
       }
@@ -545,12 +547,28 @@ export default function CheckoutPage() {
       const order = orderResponse?.data ?? orderResponse
 
       const orderId = order?.id
+      const orderNumber = order?.order_number || order?.orderNumber
+      const orderTotal = Number(order?.total ?? displayTotal)
       if (!orderId) {
         showError('Invalid order response')
         return
       }
+      if (!Number.isFinite(orderTotal) || orderTotal < 2) {
+        showError('Minimum order total for card payment is R2.00')
+        return
+      }
 
-      const checkoutResponse = await ecommerceApi.payments.createCheckout(orderId) as any
+      const successQuery = new URLSearchParams()
+      const orderIdForSuccess = orderNumber ? String(orderNumber) : String(orderId)
+      successQuery.set('orderId', orderIdForSuccess)
+      if (highValueThreshold != null && highValueThreshold > 0 && orderTotal >= highValueThreshold) {
+        successQuery.set('highValue', 'true')
+      }
+
+      const checkoutResponse = await ecommerceApi.payments.createCheckout(String(orderId), {
+        successUrl: `${window.location.origin}/checkout/success?${successQuery.toString()}`,
+        cancelUrl: `${window.location.origin}/checkout`,
+      }) as any
       const res = checkoutResponse?.data ?? checkoutResponse
       const redirectUrl = res?.data?.redirectUrl ?? res?.redirectUrl
 
