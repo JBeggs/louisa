@@ -30,6 +30,7 @@ type DeliveryMethod = 'standard' | 'express' | 'pudo'
 
 const OTHER_COURIER_SLUGS = new Set(['temu', 'aliexpress', 'ubuy']) // Courier Guy but not Gumtree
 const GUMTREE_DELIVERY_BLOCK_MESSAGE = 'Item cannot be delivered. Please contact support.'
+const YOCO_CARD_MINIMUM_ZAR = 2
 const PROVINCES = [
   { value: 'EC', label: 'Eastern Cape' },
   { value: 'FS', label: 'Free State' },
@@ -105,6 +106,7 @@ export default function CheckoutPage() {
         : Number(dynamicRates[deliveryMethod] || 0)
   const courierShippingForDisplay = hasCourierGuyItems && addressChecked && !storePickupActive ? courierShipping : 0
   const displayTotal = Number(cart?.subtotal || 0) + supplierDelivery + courierShippingForDisplay
+  const belowYocoMinimum = !Number.isFinite(displayTotal) || displayTotal < YOCO_CARD_MINIMUM_ZAR
 
   const setDeliveryAndEnsureAllowed = (method: DeliveryMethod) => {
     if ((method === 'standard' || method === 'express' || method === 'pudo') && !hasCourierGuyItems) return
@@ -449,6 +451,10 @@ export default function CheckoutPage() {
       showError('Please select a Pudo pickup point')
       return
     }
+    if (belowYocoMinimum) {
+      showError('Minimum order total for card payment is R2.00')
+      return
+    }
 
     setProcessing(true)
 
@@ -551,10 +557,6 @@ export default function CheckoutPage() {
       const orderTotal = Number(order?.total ?? displayTotal)
       if (!orderId) {
         showError('Invalid order response')
-        return
-      }
-      if (!Number.isFinite(orderTotal) || orderTotal < 2) {
-        showError('Minimum order total for card payment is R2.00')
         return
       }
 
@@ -790,7 +792,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={checkAddressAndQuote}
                       disabled={quoteLoading || processing}
-                      className="btn btn-secondary"
+                      className="btn btn-secondary min-h-11"
                       data-cy="checkout-check-address"
                     >
                       {quoteLoading ? 'Checking address...' : 'Check address'}
@@ -1065,6 +1067,15 @@ export default function CheckoutPage() {
                       R{displayTotal.toFixed(2)}
                     </span>
                   </div>
+                  {belowYocoMinimum && (
+                    <p
+                      className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-3"
+                      role="alert"
+                    >
+                      Card payments require a minimum order total of R2.00. Add items to your cart to continue with
+                      Yoco.
+                    </p>
+                  )}
                 </div>
 
                 {/* Payment Button - hidden until address check completed */}
@@ -1072,8 +1083,8 @@ export default function CheckoutPage() {
                   <button
                     type="submit"
                     data-cy="checkout-submit"
-                    disabled={processing || gumtreeDeliveryBlocked}
-                    className="btn btn-primary w-full mt-6 py-3"
+                    disabled={processing || gumtreeDeliveryBlocked || belowYocoMinimum}
+                    className="btn btn-primary w-full mt-6 py-3 min-h-11"
                   >
                     <CreditCard className="w-5 h-5 mr-2" />
                     {processing ? 'Processing...' : 'Pay with Yoco'}
